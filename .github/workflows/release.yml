@@ -1,0 +1,47 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: ${{ !contains(github.ref_name, 'dev') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build tooling
+        run: |
+          python -m pip install --upgrade pip
+          pip install "build>=1.2.0" "setuptools-scm>=10.0.0"
+
+      - name: Build distributions
+        run: python -m build
+
+      - name: Verify tag matches built version
+        run: |
+          BUILT="$(python -m setuptools_scm)"
+          TAG="${GITHUB_REF_NAME#v}"
+          echo "tag=${TAG} built=${BUILT}"
+          test "${TAG}" = "${BUILT}"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/* \
+            --title "${GITHUB_REF_NAME}" \
+            --generate-notes \
+            --verify-tag

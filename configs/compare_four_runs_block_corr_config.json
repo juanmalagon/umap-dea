@@ -1,0 +1,64 @@
+{
+    "global": {
+        "rts": "vrs",
+        "gamma": 0.5,
+        "nr_simulations": 1000,
+        "algo": "UMAP-DEA",
+        "N": 50,
+        "n": 50,
+        "umap_n_neighbors": 3,
+        "input_correlation": 0.7,
+        "block_size": 10,
+        "orientation": "output"
+    },
+    "run_a": {
+        "algo": "PCA-DEA",
+        "N": "global",
+        "n": "global",
+        "rts": "global",
+        "gamma": "global",
+        "umap_n_neighbors": "global",
+        "nr_simulations": "global",
+        "input_correlation": "global",
+        "block_size": "global",
+        "orientation": "global"
+    },
+    "run_b": {
+        "algo": "global",
+        "N": "global",
+        "n": "global",
+        "rts": "global",
+        "gamma": "global",
+        "umap_n_neighbors": 5,
+        "nr_simulations": "global",
+        "input_correlation": "global",
+        "block_size": "global",
+        "orientation": "global"
+    },
+    "run_c": {
+        "algo": "global",
+        "N": "global",
+        "n": "global",
+        "rts": "global",
+        "gamma": "global",
+        "umap_n_neighbors": 7,
+        "nr_simulations": "global",
+        "input_correlation": "global",
+        "block_size": "global",
+        "orientation": "global"
+    },
+    "run_d": {
+        "algo": "global",
+        "N": "global",
+        "n": "global",
+        "rts": "global",
+        "gamma": "global",
+        "umap_n_neighbors": 25,
+        "nr_simulations": "global",
+        "input_correlation": "global",
+        "block_size": "global",
+        "orientation": "global"
+    },
+    "metric_names": ["Kendall", "MAE", "Pearson", "Spearman"],
+    "show_std": false
+}

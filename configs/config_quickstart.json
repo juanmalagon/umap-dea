@@ -1,0 +1,16 @@
+{
+    "N": 10,
+    "M": 1,
+    "n": 20,
+    "alpha_1": 0.25,
+    "gamma": 1.0,
+    "sigma_u": 0.1,
+    "rts": "crs",
+    "orientation": "input",
+    "nr_simulations": 2,
+    "seed": 42,
+    "pca": true,
+    "umap_n_neighbors": 3,
+    "umap_min_dist": 0.1,
+    "umap_metric": "euclidean"
+}
