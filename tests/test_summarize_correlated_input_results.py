@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from scripts.summarize_block_corr import (
+from scripts.summarize_correlated_input_results import (
     AGGREGATE_COLUMNS,
     MANUSCRIPT_COLUMNS,
     aggregate,

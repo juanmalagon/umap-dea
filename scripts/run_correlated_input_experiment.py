@@ -17,7 +17,7 @@ Each directory holds ``params_dict_<uuid>.csv``, ``evaluation_df_<uuid>.csv``,
 import os
 import sys
 
-# ``python scripts/run_block_corr_experiment.py`` puts ``scripts/`` on sys.path,
+# ``python scripts/run_correlated_input_experiment.py`` puts ``scripts/`` on sys.path,
 # not the project root, so the package could resolve to a different checkout via
 # an editable install. Prefer the tree this file belongs to.
 _PROJECT_ROOT_STR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

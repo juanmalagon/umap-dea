@@ -17,14 +17,14 @@ data.
 Preview the default experiment matrix without starting simulations:
 
 ```bash
-python scripts/run_block_corr_experiment.py --dry-run
+python scripts/run_correlated_input_experiment.py --dry-run
 ```
 
 To reproduce the included comparison at `N=50`, `n=50`, and target correlation
 `0.7`, use a fresh output directory:
 
 ```bash
-python scripts/run_block_corr_experiment.py \
+python scripts/run_correlated_input_experiment.py \
   --config configs/config_block_corr.json \
   --rho 0.7 \
   --n 50 \
@@ -39,7 +39,7 @@ For a quick check, lower `--nr-simulations` and use a temporary results
 directory. Once runs are complete, summarize them:
 
 ```bash
-python scripts/summarize_block_corr.py \
+python scripts/summarize_correlated_input_results.py \
   --results-root results/correlated-input \
   --output-dir results/correlated-input-summary
 ```
@@ -60,4 +60,4 @@ uncertainty estimate.
 
 The configured matrix can be expanded with `--rho` and `--n`. Larger matrices
 and more repetitions require substantially more computation. See
-`python scripts/run_block_corr_experiment.py --help` for available options.
+`python scripts/run_correlated_input_experiment.py --help` for available options.

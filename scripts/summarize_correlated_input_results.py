@@ -6,7 +6,7 @@ treats its column list as a whitelist, so reusing it would silently drop the
 
 Usage::
 
-    python scripts/summarize_block_corr.py \
+    python scripts/summarize_correlated_input_results.py \
         --results-root results_output_oriented_block_corr \
         --output-dir results_output_oriented_block_corr/_summary
 """
