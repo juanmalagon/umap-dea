@@ -15,7 +15,7 @@ from scripts.run_correlated_input_experiment import (
     run_one_iteration,
     wrapper_function,
 )
-from scripts.run_sim import run_simulation
+from scripts.run_simulation import run_simulation
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = PROJECT_ROOT / "configs" / "config_block_corr.json"

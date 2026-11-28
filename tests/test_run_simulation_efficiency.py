@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from scripts.run_sim import _design_score_for_orientation, run_simulation, wrapper_function
+from scripts.run_simulation import _design_score_for_orientation, run_simulation, wrapper_function
 
 
 def test_design_input_efficiency_accounts_for_production_degree():

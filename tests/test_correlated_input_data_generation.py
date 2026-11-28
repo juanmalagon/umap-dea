@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from umap_dea import dgp
+from umap_dea import data_generation
 from umap_dea.correlated_inputs import (
     generate_data_dict_block_correlated,
     make_block_partition,
@@ -40,7 +40,7 @@ class TestStreamAlignment:
     def test_frontier_inputs_are_unchanged(self):
         """alpha, beta, y_tilde and y are identical to the baseline."""
         np.random.seed(42)
-        baseline = dgp.generate_data_dict(**BASE_KWARGS, verbose=False)
+        baseline = data_generation.generate_data_dict(**BASE_KWARGS, verbose=False)
         np.random.seed(42)
         correlated = _correlated()
 
@@ -50,7 +50,7 @@ class TestStreamAlignment:
     def test_only_x_differs(self):
         """The input matrix is the one thing the experiment changes."""
         np.random.seed(42)
-        baseline = dgp.generate_data_dict(**BASE_KWARGS, verbose=False)
+        baseline = data_generation.generate_data_dict(**BASE_KWARGS, verbose=False)
         np.random.seed(42)
         correlated = _correlated()
 

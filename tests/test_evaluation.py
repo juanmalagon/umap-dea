@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from umap_dea import eval
+from umap_dea import evaluation
 
 
 class TestNanMAE:
@@ -13,7 +13,7 @@ class TestNanMAE:
         x = np.array([1.0, 2.0, 3.0])
         y = np.array([1.1, 2.1, 3.1])
 
-        mae = eval.nan_mae(x, y)
+        mae = evaluation.nan_mae(x, y)
 
         assert isinstance(mae, (float, np.floating))
         assert mae == pytest.approx(0.1)
@@ -23,7 +23,7 @@ class TestNanMAE:
         x = np.array([1.0, 2.0, np.nan, 4.0])
         y = np.array([1.0, 2.0, 3.0, 4.0])
 
-        mae = eval.nan_mae(x, y)
+        mae = evaluation.nan_mae(x, y)
 
         assert not np.isnan(mae)
         assert mae == pytest.approx(0.0)
@@ -33,7 +33,7 @@ class TestNanMAE:
         x = np.array([1.0, 2.0, 3.0])
         y = np.array([1.0, 2.0, 3.0])
 
-        mae = eval.nan_mae(x, y)
+        mae = evaluation.nan_mae(x, y)
 
         assert mae == pytest.approx(0.0)
 
@@ -46,7 +46,7 @@ class TestNanPearsonr:
         x = np.array([1.0, 2.0, 3.0, 4.0])
         y = np.array([2.0, 4.0, 6.0, 8.0])
 
-        corr = eval.nan_pearsonr(x, y)
+        corr = evaluation.nan_pearsonr(x, y)
 
         assert corr == pytest.approx(1.0)
 
@@ -55,7 +55,7 @@ class TestNanPearsonr:
         x = np.array([1.0, 2.0, 3.0, 4.0])
         y = np.array([4.0, 3.0, 2.0, 1.0])
 
-        corr = eval.nan_pearsonr(x, y)
+        corr = evaluation.nan_pearsonr(x, y)
 
         assert corr == pytest.approx(-1.0)
 
@@ -64,7 +64,7 @@ class TestNanPearsonr:
         x = np.array([1.0, 2.0, np.nan, 4.0])
         y = np.array([1.0, 2.0, 3.0, 4.0])
 
-        corr = eval.nan_pearsonr(x, y)
+        corr = evaluation.nan_pearsonr(x, y)
 
         assert isinstance(corr, (float, np.floating))
         assert not np.isnan(corr)
@@ -76,7 +76,7 @@ class TestCountEfficient:
     def test_all_efficient(self):
         """All non-NaN DMUs are exactly 1.0."""
         scores = np.array([1.0, 1.0, 1.0, 1.0, 1.0])
-        nr_eff, nr_nn, prop = eval._count_efficient(scores)
+        nr_eff, nr_nn, prop = evaluation._count_efficient(scores)
         assert nr_eff == 5
         assert nr_nn == 5
         assert prop == pytest.approx(1.0)
@@ -84,7 +84,7 @@ class TestCountEfficient:
     def test_none_efficient(self):
         """No DMU reaches the frontier."""
         scores = np.array([0.5, 0.6, 0.7, 0.8, 0.9])
-        nr_eff, nr_nn, prop = eval._count_efficient(scores)
+        nr_eff, nr_nn, prop = evaluation._count_efficient(scores)
         assert nr_eff == 0
         assert nr_nn == 5
         assert prop == pytest.approx(0.0)
@@ -92,7 +92,7 @@ class TestCountEfficient:
     def test_mixed(self):
         """Three out of five are on the frontier."""
         scores = np.array([1.0, 0.5, 1.0, 0.8, 1.0])
-        nr_eff, nr_nn, prop = eval._count_efficient(scores)
+        nr_eff, nr_nn, prop = evaluation._count_efficient(scores)
         assert nr_eff == 3
         assert nr_nn == 5
         assert prop == pytest.approx(0.6)
@@ -100,7 +100,7 @@ class TestCountEfficient:
     def test_with_nans(self):
         """NaNs are excluded from both counts."""
         scores = np.array([1.0, 1.0, np.nan, 0.5, np.nan, 1.0])
-        nr_eff, nr_nn, prop = eval._count_efficient(scores)
+        nr_eff, nr_nn, prop = evaluation._count_efficient(scores)
         assert nr_eff == 3
         assert nr_nn == 4
         assert prop == pytest.approx(0.75)
@@ -108,7 +108,7 @@ class TestCountEfficient:
     def test_all_nan(self):
         """Entire array is NaN."""
         scores = np.full(10, np.nan)
-        nr_eff, nr_nn, prop = eval._count_efficient(scores)
+        nr_eff, nr_nn, prop = evaluation._count_efficient(scores)
         assert nr_eff == 0
         assert nr_nn == 0
         assert np.isnan(prop)
@@ -117,21 +117,21 @@ class TestCountEfficient:
         """Values clearly inside the tolerance window are flagged efficient."""
         tol = 1e-4
         scores = np.array([1.0 - 0.5 * tol, 1.0, 1.0 + 0.5 * tol])
-        nr_eff, nr_nn, _ = eval._count_efficient(scores, tolerance=tol)
+        nr_eff, nr_nn, _ = evaluation._count_efficient(scores, tolerance=tol)
         assert nr_eff == 3  # all within 1e-4 of 1.0
 
     def test_tolerance_boundary(self):
         """Values just inside tolerance are flagged, just outside are not."""
         tol = 1e-4
         scores = np.array([1.0 - 0.99 * tol, 1.0 + 0.99 * tol, 1.0 - 1.01 * tol, 1.0 + 1.01 * tol])
-        nr_eff, nr_nn, _ = eval._count_efficient(scores, tolerance=tol)
+        nr_eff, nr_nn, _ = evaluation._count_efficient(scores, tolerance=tol)
         assert nr_eff == 2  # first two are inside tolerance
 
     def test_outside_tolerance(self):
         """Values clearly outside tolerance are not flagged efficient."""
         tol = 1e-4
         scores = np.array([1.0 - 2 * tol, 1.0 + 2 * tol])
-        nr_eff, nr_nn, _ = eval._count_efficient(scores, tolerance=tol)
+        nr_eff, nr_nn, _ = evaluation._count_efficient(scores, tolerance=tol)
         assert nr_eff == 0
 
 
@@ -142,11 +142,11 @@ class TestSafeRankCorrelation:
         """Varying arrays produce valid correlation and no warning."""
         x = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
         y = np.array([2.0, 3.0, 5.0, 7.0, 11.0])
-        stat, warn = eval._safe_spearmanr(x, y)
+        stat, warn = evaluation._safe_spearmanr(x, y)
         assert not np.isnan(stat)
         assert not warn
 
-        stat, warn = eval._safe_kendalltau(x, y)
+        stat, warn = evaluation._safe_kendalltau(x, y)
         assert not np.isnan(stat)
         assert not warn
 
@@ -155,11 +155,11 @@ class TestSafeRankCorrelation:
         x = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
         y = np.ones(5)
 
-        stat, warn = eval._safe_spearmanr(x, y)
+        stat, warn = evaluation._safe_spearmanr(x, y)
         assert np.isnan(stat)
         assert warn
 
-        stat, warn = eval._safe_kendalltau(x, y)
+        stat, warn = evaluation._safe_kendalltau(x, y)
         assert np.isnan(stat)
         assert warn
 
@@ -167,7 +167,7 @@ class TestSafeRankCorrelation:
         """Fewer than 3 valid points should yield NaN + warning."""
         x = np.array([1.0, 2.0])
         y = np.array([1.0, 2.0])
-        stat, warn = eval._safe_spearmanr(x, y)
+        stat, warn = evaluation._safe_spearmanr(x, y)
         assert np.isnan(stat)
         assert warn
 
@@ -175,7 +175,7 @@ class TestSafeRankCorrelation:
         """Paired NaNs are dropped, remaining points are sufficient."""
         x = np.array([1.0, 2.0, 3.0, np.nan, 5.0])
         y = np.array([2.0, 3.0, 5.0, np.nan, 7.0])
-        stat, warn = eval._safe_spearmanr(x, y)
+        stat, warn = evaluation._safe_spearmanr(x, y)
         assert not np.isnan(stat)
         assert not warn
 
@@ -183,7 +183,7 @@ class TestSafeRankCorrelation:
         """After dropping NaNs, fewer than 3 points remain."""
         x = np.array([1.0, np.nan, np.nan, 4.0, np.nan])
         y = np.array([2.0, np.nan, np.nan, 7.0, np.nan])
-        stat, warn = eval._safe_spearmanr(x, y)
+        stat, warn = evaluation._safe_spearmanr(x, y)
         assert np.isnan(stat)
         assert warn
 
@@ -191,7 +191,7 @@ class TestSafeRankCorrelation:
         """After removing NaNs, one array is constant."""
         x = np.array([1.0, 2.0, 3.0, 4.0, np.nan])
         y = np.array([0.5, 0.5, 0.5, 0.5, np.nan])
-        stat, warn = eval._safe_spearmanr(x, y)
+        stat, warn = evaluation._safe_spearmanr(x, y)
         assert np.isnan(stat)
         assert warn
 
@@ -208,7 +208,7 @@ class TestCreateEvaluationDF:
         efficiency_score_by_design = efficiency_scores
         dims_for_embedding_dict = {"embedding1": 5, "embedding2": 3, "original": 10}
 
-        eval_df = eval.create_evaluation_df(
+        eval_df = evaluation.create_evaluation_df(
             efficiency_scores_dict,
             efficiency_score_by_design,
             dims_for_embedding_dict,
@@ -227,7 +227,7 @@ class TestCreateEvaluationDF:
         efficiency_score_by_design = efficiency_scores
         dims_for_embedding_dict = {"embedding1": 5, "embedding2": 3, "original": 10}
 
-        eval_df = eval.create_evaluation_df(
+        eval_df = evaluation.create_evaluation_df(
             efficiency_scores_dict,
             efficiency_score_by_design,
             dims_for_embedding_dict,
@@ -254,7 +254,7 @@ class TestCreateEvaluationDF:
         efficiency_score_by_design = efficiency_scores
         dims_for_embedding_dict = {"embedding1": 5, "original": 10}
 
-        eval_df = eval.create_evaluation_df(
+        eval_df = evaluation.create_evaluation_df(
             efficiency_scores_dict,
             efficiency_score_by_design,
             dims_for_embedding_dict,
@@ -277,7 +277,7 @@ class TestCreateEvaluationDF:
         efficiency_score_by_design = efficiency_scores
         dims_for_embedding_dict = {"embedding1": 5, "original": 10}
 
-        eval_df = eval.create_evaluation_df(
+        eval_df = evaluation.create_evaluation_df(
             efficiency_scores_dict,
             efficiency_score_by_design,
             dims_for_embedding_dict,
@@ -298,7 +298,7 @@ class TestCreateEvaluationDF:
         efficiency_score_by_design = np.random.rand(n)
         dims_for_embedding_dict = {"embedding1": 5, "original": 10}
 
-        eval_df = eval.create_evaluation_df(
+        eval_df = evaluation.create_evaluation_df(
             efficiency_scores_dict,
             efficiency_score_by_design,
             dims_for_embedding_dict,
@@ -319,7 +319,7 @@ class TestCreateEvaluationDF:
         efficiency_score_by_design = np.random.rand(n)
         dims_for_embedding_dict = {"embedding1": 5, "original": 10}
 
-        eval_df = eval.create_evaluation_df(
+        eval_df = evaluation.create_evaluation_df(
             efficiency_scores_dict,
             efficiency_score_by_design,
             dims_for_embedding_dict,
@@ -339,7 +339,7 @@ class TestCreateEvaluationDF:
         efficiency_score_by_design = np.random.rand(n)  # non-constant reference
         dims_for_embedding_dict = {"embedding1": 5, "original": 10}
 
-        eval_df = eval.create_evaluation_df(
+        eval_df = evaluation.create_evaluation_df(
             efficiency_scores_dict,
             efficiency_score_by_design,
             dims_for_embedding_dict,
@@ -367,7 +367,7 @@ class TestGetEfficiencySummary:
             "algo_a": np.array([1.0, 0.5, 1.0, 0.8, np.nan]),
             "algo_b": np.array([0.5, 0.5, 0.5, 0.5, 0.5]),
         }
-        df = eval.get_efficiency_summary(scores_dict)
+        df = evaluation.get_efficiency_summary(scores_dict)
         assert isinstance(df, pd.DataFrame)
         assert set(df.index) == {"algo_a", "algo_b"}
         assert set(df.columns) == {"nr_efficient", "nr_non_nan", "prop_efficient"}

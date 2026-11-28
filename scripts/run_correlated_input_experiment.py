@@ -1,9 +1,4 @@
-"""Run the block-correlated-input robustness experiment.
-
-Self-contained runner for the correlated-input check requested by the
-reviewers. It does not modify ``scripts/run_sim.py``; it only reuses the
-orientation-aware ground truth and the paper's UMAP neighborhood grid so the
-new results stay comparable with the published ones.
+"""Run simulations for the correlated-input experiment.
 
 Output layout, one directory per batch::
 
@@ -25,7 +20,7 @@ if _PROJECT_ROOT_STR not in sys.path:
     sys.path.insert(0, _PROJECT_ROOT_STR)
 
 # Pin the BLAS/OpenMP thread pools before numpy is imported, exactly as
-# scripts/run_sim.py does, so that parallel workers do not oversubscribe.
+# scripts/run_simulation.py does, so that parallel workers do not oversubscribe.
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 os.environ.setdefault("MKL_NUM_THREADS", "1")
 os.environ.setdefault("OMP_NUM_THREADS", "1")
@@ -44,12 +39,12 @@ import pandas as pd  # noqa: E402
 
 try:  # pragma: no cover - exercised when run as a script
     from scripts.run_all_experiments import k_options_for_n
-    from scripts.run_sim import _design_score_for_orientation
+    from scripts.run_simulation import _design_score_for_orientation
 except ImportError:  # pragma: no cover - direct script execution
     from run_all_experiments import k_options_for_n
-    from run_sim import _design_score_for_orientation
+    from run_simulation import _design_score_for_orientation
 
-from umap_dea import dea, dim_red, eval  # noqa: E402
+from umap_dea import dea, dimensionality_reduction, evaluation  # noqa: E402
 from umap_dea.config import validate_nr_simulations, validate_output_count  # noqa: E402
 from umap_dea.correlated_inputs import (  # noqa: E402
     DEFAULT_BLOCK_SIZE,
@@ -74,7 +69,7 @@ REQUIRED_CONFIG_KEYS = (
     "nr_simulations",
     "seed",
 )
-# Column order of the per-batch summary, identical to scripts/run_sim.py.
+# Column order of the per-batch summary, identical to scripts/run_simulation.py.
 SUMMARY_COLUMNS = [
     "dim_reduction_level",
     "dims",
@@ -267,7 +262,7 @@ def results_dir_for(run: dict[str, Any], results_root: str | Path) -> Path:
 def run_one_iteration(run: dict[str, Any], iteration: int) -> tuple[pd.DataFrame, dict[str, Any]]:
     """Generate one dataset, reduce it, solve DEA and evaluate.
 
-    The global seed matches ``scripts/run_sim.py`` (``seed + iteration``) so the
+    The global seed matches ``scripts/run_simulation.py`` (``seed + iteration``) so the
     baseline comparison stays paired; the copula uses its own generator derived
     from ``(seed, iteration, rho)`` only.
     """
@@ -301,7 +296,7 @@ def run_one_iteration(run: dict[str, Any], iteration: int) -> tuple[pd.DataFrame
         orientation=str(run["orientation"]),
     )
 
-    embeddings = dim_red.create_embeddings(
+    embeddings = dimensionality_reduction.create_embeddings(
         x=x,
         seed=int(run["seed"]),
         pca=bool(run["pca"]),
@@ -317,7 +312,7 @@ def run_one_iteration(run: dict[str, Any], iteration: int) -> tuple[pd.DataFrame
         orientation=str(run["orientation"]),
     )
 
-    evaluation_df = eval.create_evaluation_df(
+    evaluation_df = evaluation.create_evaluation_df(
         efficiency_scores_dict=efficiency_scores_dict,
         efficiency_score_by_design=efficiency_score_by_design,
         dims_for_embedding_dict=embeddings["dims_for_embedding_dict"],
@@ -365,7 +360,7 @@ def run_simulation_wrapper(args: tuple[dict[str, Any], int]) -> dict[str, Any]:
 
 
 def _build_summary(evaluation_df: pd.DataFrame) -> pd.DataFrame:
-    """Reproduce the per-batch summary of ``scripts/run_sim.py`` exactly."""
+    """Reproduce the per-batch summary of ``scripts/run_simulation.py`` exactly."""
     summary_df = (
         evaluation_df.groupby(["dim_reduction_level", "dims"])
         .agg(

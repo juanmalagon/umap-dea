@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-RUN_SIM_PATH = Path(__file__).resolve().parent / "run_sim.py"
+RUN_SIMULATION_PATH = Path(__file__).resolve().parent / "run_simulation.py"
 
 # Each tuple is (N, n, UMAP neighborhood values). These reproduce the
 # study cases used for the existing input- and output-oriented result sets.
@@ -118,7 +118,7 @@ def run_all_experiments(
             subprocess.run(
                 [
                     sys.executable,
-                    str(RUN_SIM_PATH),
+                    str(RUN_SIMULATION_PATH),
                     "--config",
                     str(config_path),
                     "--results-dir",

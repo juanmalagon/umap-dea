@@ -27,7 +27,7 @@ python -m pip install -e ".[jupyter]"
 Run the included two-iteration example:
 
 ```bash
-python scripts/run_sim.py \
+python scripts/run_simulation.py \
   --config configs/config_quickstart.json \
   --results-dir quickstart_results
 ```

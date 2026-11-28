@@ -10,7 +10,7 @@ from unittest.mock import Mock
 import pandas as pd
 import pytest
 
-from scripts import run_sim
+from scripts import run_simulation
 
 
 def test_cli_reads_project_default_config_from_outside_checkout(tmp_path, monkeypatch):
@@ -25,10 +25,10 @@ def test_cli_reads_project_default_config_from_outside_checkout(tmp_path, monkey
         raise ConfigRead
 
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(sys, "argv", ["run_sim.py"])
+    monkeypatch.setattr(sys, "argv", ["run_simulation.py"])
     monkeypatch.setattr(json, "load", capture_config)
     with pytest.raises(ConfigRead):
-        runpy.run_path(str(project_root / "scripts" / "run_sim.py"), run_name="__main__")
+        runpy.run_path(str(project_root / "scripts" / "run_simulation.py"), run_name="__main__")
 
 
 @pytest.mark.parametrize(
@@ -39,7 +39,9 @@ def test_batch_rejects_invalid_simulation_count_before_writing(
     tmp_path, valid_config_dict, count, error
 ):
     with pytest.raises(error, match="nr_simulations must be a positive integer"):
-        run_sim.wrapper_function(valid_config_dict | {"nr_simulations": count}, str(tmp_path))
+        run_simulation.wrapper_function(
+            valid_config_dict | {"nr_simulations": count}, str(tmp_path)
+        )
 
     assert not list(tmp_path.iterdir())
 
@@ -53,7 +55,7 @@ def test_cli_rejects_invalid_simulation_count_before_creating_output(tmp_path, v
         [
             sys.executable,
             "-m",
-            "scripts.run_sim",
+            "scripts.run_simulation",
             "--config",
             str(config_path),
             "--results-dir",
@@ -99,7 +101,7 @@ def observe_import(name, *args, **kwargs):
     return original_import(name, *args, **kwargs)
 
 builtins.__import__ = observe_import
-import scripts.run_sim
+import scripts.run_simulation
 print(json.dumps({"at_import": at_numpy_import,
                   "after_import": {name: os.environ.get(name) for name in variables}}))
 """,
@@ -140,10 +142,10 @@ def test_batch_keeps_successful_results_when_some_iterations_fail(
         {"evaluation_df": evaluation, "error": None, "iteration": 0},
         {"evaluation_df": None, "error": "failed", "iteration": 1},
     ]
-    monkeypatch.setattr(run_sim, "Pool", lambda processes: nullcontext(pool))
-    monkeypatch.setattr(run_sim, "cpu_count", lambda: 2)
+    monkeypatch.setattr(run_simulation, "Pool", lambda processes: nullcontext(pool))
+    monkeypatch.setattr(run_simulation, "cpu_count", lambda: 2)
 
-    run_sim.wrapper_function(valid_config_dict | {"nr_simulations": 2}, str(tmp_path))
+    run_simulation.wrapper_function(valid_config_dict | {"nr_simulations": 2}, str(tmp_path))
 
     assert pd.read_csv(next(tmp_path.glob("errors_list_*.csv")))["iteration"].tolist() == [1]
     assert pd.read_csv(next(tmp_path.glob("evaluation_df_*.csv")))["iteration"].tolist() == [0]
@@ -188,10 +190,12 @@ def test_batch_workers_do_not_exceed_available_iterations(
         pool.imap_unordered.side_effect = run_batch
         return nullcontext(pool)
 
-    monkeypatch.setattr(run_sim, "Pool", create_pool)
-    monkeypatch.setattr(run_sim, "cpu_count", lambda: cpus)
+    monkeypatch.setattr(run_simulation, "Pool", create_pool)
+    monkeypatch.setattr(run_simulation, "cpu_count", lambda: cpus)
 
-    run_sim.wrapper_function(valid_config_dict | {"nr_simulations": iterations}, str(tmp_path))
+    run_simulation.wrapper_function(
+        valid_config_dict | {"nr_simulations": iterations}, str(tmp_path)
+    )
 
     assert workers == expected_workers
     assert sum(batch_sizes) == iterations
@@ -205,8 +209,8 @@ def test_batch_results_are_reproducible_across_worker_counts(
     for cpus in (2, 8):
         output_dir = tmp_path / str(cpus)
         output_dir.mkdir()
-        monkeypatch.setattr(run_sim, "cpu_count", lambda: cpus)
-        run_sim.wrapper_function(params, str(output_dir))
+        monkeypatch.setattr(run_simulation, "cpu_count", lambda: cpus)
+        run_simulation.wrapper_function(params, str(output_dir))
         evaluation = pd.read_csv(next(output_dir.glob("evaluation_df_*.csv")))
         evaluations.append(
             evaluation.sort_values(["iteration", "dim_reduction_level"]).reset_index(drop=True)

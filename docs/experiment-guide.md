@@ -24,7 +24,7 @@ settings are:
 Run one configured simulation from the repository root:
 
 ```bash
-python scripts/run_sim.py \
+python scripts/run_simulation.py \
   --config configs/config.json \
   --results-dir results/example
 ```

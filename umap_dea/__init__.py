@@ -9,7 +9,7 @@ This package provides utilities for:
 
 from importlib.metadata import PackageNotFoundError, version
 
-from . import dea, dgp, dim_red, eval
+from . import data_generation, dea, dimensionality_reduction, evaluation
 from .config import SimulationConfig
 
 try:
@@ -20,8 +20,8 @@ except PackageNotFoundError:  # pragma: no cover - only when not installed
 __all__ = [
     "__version__",
     "SimulationConfig",
+    "data_generation",
     "dea",
-    "dgp",
-    "dim_red",
-    "eval",
+    "dimensionality_reduction",
+    "evaluation",
 ]
