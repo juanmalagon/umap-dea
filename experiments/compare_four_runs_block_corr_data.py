@@ -3,7 +3,7 @@
 The notebook compares PCA-DEA with several UMAP-DEA neighborhood sizes under
 the block-correlated DGP.  Results are read from the per-batch
 ``params_dict_<uuid>.csv`` / ``summary_df_<uuid>.csv`` pairs written by
-``scripts/run_block_corr_experiment.py``.  Reading the per-batch summaries (as
+``scripts/run_correlated_input_experiment.py``.  Reading the per-batch summaries (as
 opposed to the pooled ``all_results_block_corr.csv``) keeps the ``*_std``
 columns on the same replication-level scale that
 ``compare_four_runs_plot.py`` expects for its error bars.
@@ -24,7 +24,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from scripts.summarize_block_corr import load_batches  # noqa: E402
+from scripts.summarize_correlated_input_results import load_batches  # noqa: E402
 from umap_dea.comparison_data import ALGORITHM_ALIASES as ALGORITHM_ALIASES  # noqa: E402
 from umap_dea.comparison_data import add_block_corr_algorithm_column as add_algorithm_column  # noqa: E402
 
@@ -117,13 +117,13 @@ def load_data(path=None, input_correlation=None, block_size=None, quiet=False):
     else:
         raise FileNotFoundError(
             f"Block-correlated results not found at {source}. "
-            "Run scripts/run_block_corr_experiment.py first or pass a different path."
+            "Run scripts/run_correlated_input_experiment.py first or pass a different path."
         )
 
     if df.empty:
         raise ValueError(
             f"No batch results found under {source}. "
-            "Run scripts/run_block_corr_experiment.py first."
+            "Run scripts/run_correlated_input_experiment.py first."
         )
 
     df = add_algorithm_column(df)

@@ -9,7 +9,7 @@ import tempfile
 import time
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-_RUN_SIM_PATH = os.path.join(_SCRIPT_DIR, "run_sim.py")
+_RUN_SIMULATION_PATH = os.path.join(_SCRIPT_DIR, "run_simulation.py")
 _DEFAULT_CONFIG = "configs/config.json"
 
 
@@ -84,7 +84,7 @@ def run_grid_search(
             subprocess.run(
                 [
                     sys.executable,
-                    _RUN_SIM_PATH,
+                    _RUN_SIMULATION_PATH,
                     "--config",
                     temp_config_path,
                     "--results-dir",

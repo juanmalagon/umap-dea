@@ -16,7 +16,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from umap_dea import dea, dgp, dim_red, eval  # noqa: E402
+from umap_dea import data_generation, dea, dimensionality_reduction, evaluation  # noqa: E402
 from umap_dea.config import (  # noqa: E402
     SimulationConfig,
     validate_nr_simulations,
@@ -70,7 +70,7 @@ def run_simulation(params_dict: ParamsDict) -> pd.DataFrame:
     umap_metric = params_dict.get("umap_metric", "euclidean")
 
     # Data Generating Process
-    data_dict = dgp.generate_data_dict(
+    data_dict = data_generation.generate_data_dict(
         n=n, N=N, M=M, alpha_1=alpha_1, gamma=gamma, sigma_u=sigma_u, verbose=False
     )
     x = data_dict["x"]
@@ -84,7 +84,7 @@ def run_simulation(params_dict: ParamsDict) -> pd.DataFrame:
     )
 
     # Dimensionality Reduction
-    embeddings = dim_red.create_embeddings(
+    embeddings = dimensionality_reduction.create_embeddings(
         x=x,
         seed=seed,
         pca=pca,
@@ -101,7 +101,7 @@ def run_simulation(params_dict: ParamsDict) -> pd.DataFrame:
     )
 
     # Evaluate Results
-    evaluation_df = eval.create_evaluation_df(
+    evaluation_df = evaluation.create_evaluation_df(
         efficiency_scores_dict=efficiency_scores_dict,
         efficiency_score_by_design=efficiency_score_by_design,
         dims_for_embedding_dict=dims_for_embedding_dict,

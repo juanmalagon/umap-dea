@@ -2,7 +2,7 @@
 
 This module exists **only** to support the correlated-input robustness check
 requested by the reviewers. Nothing here is imported by the baseline
-(independent-input) experiment, and ``umap_dea.dgp`` is left untouched.
+(independent-input) experiment, and ``umap_dea.data_generation`` is unchanged.
 
 The baseline DGP draws every free input independently from ``U(0.1, 1)`` and
 then solves column ``0`` algebraically so that the production frontier holds.
@@ -27,7 +27,7 @@ import logging
 import numpy as np
 from scipy.special import ndtr
 
-from . import dgp
+from . import data_generation
 
 logger = logging.getLogger(__name__)
 
@@ -178,14 +178,14 @@ def generate_data_dict_block_correlated(
 ) -> dict[str, np.ndarray]:
     """Generate one dataset whose free inputs are block-correlated.
 
-    This mirrors :func:`umap_dea.dgp.generate_data_dict` step by step, with a
+    This mirrors :func:`umap_dea.data_generation.generate_data_dict` step by step, with a
     single change: the ``(n, N)`` uniform draw of the free inputs is replaced
     by :func:`generate_block_correlated_uniforms`.
 
     Parameters
     ----------
     n, N, M, alpha_1, gamma, sigma_u :
-        Same meaning as in :func:`umap_dea.dgp.generate_data_dict`. ``alpha_1``
+        Same meaning as in :func:`umap_dea.data_generation.generate_data_dict`. ``alpha_1``
         must be a resolved float, not the ``"1/N"`` shorthand.
     input_correlation :
         Target Pearson correlation between two free inputs of the same block.
@@ -199,13 +199,13 @@ def generate_data_dict_block_correlated(
         as it would have. ``alpha``, ``beta``, ``y_tilde`` and ``y`` are then
         bit-for-bit identical to the baseline and only ``x`` changes.
     verbose :
-        Forwarded to every :mod:`umap_dea.dgp` helper.
+        Forwarded to every :mod:`umap_dea.data_generation` helper.
 
     Returns
     -------
     dict
         ``alpha``, ``beta``, ``x``, ``y``, ``y_tilde`` — the same keys as
-        :func:`umap_dea.dgp.generate_data_dict`.
+        :func:`umap_dea.data_generation.generate_data_dict`.
     """
     if isinstance(N, bool) or not isinstance(N, (int, np.integer)):
         raise ValueError("N must be an integer")
@@ -220,8 +220,8 @@ def generate_data_dict_block_correlated(
     n_free = N - 1
     partition = make_block_partition(n_free, int(block_size))
 
-    alpha, beta = dgp.generate_coefficients(N=N, M=M, alpha_1=alpha_1, verbose=verbose)
-    y_tilde = dgp.generate_efficient_outputs(n=n, M=M, verbose=verbose)
+    alpha, beta = data_generation.generate_coefficients(N=N, M=M, alpha_1=alpha_1, verbose=verbose)
+    y_tilde = data_generation.generate_efficient_outputs(n=n, M=M, verbose=verbose)
 
     if preserve_global_stream:
         # Consume exactly the draw that generate_all_but_one_input would have
@@ -238,7 +238,7 @@ def generate_data_dict_block_correlated(
 
     x_temp = np.ones((n, N))
     x_temp[:, 1:] = free
-    x = dgp.generate_first_input(
+    x = data_generation.generate_first_input(
         n=n,
         alpha=alpha,
         beta=beta,
@@ -248,7 +248,7 @@ def generate_data_dict_block_correlated(
         gamma=gamma,
         verbose=verbose,
     )
-    y = dgp.incorporate_inefficiency_factor(
+    y = data_generation.incorporate_inefficiency_factor(
         n=n, M=M, y_tilde=y_tilde, sigma_u=sigma_u, verbose=verbose
     )
     return {"alpha": alpha, "beta": beta, "x": x, "y": y, "y_tilde": y_tilde}

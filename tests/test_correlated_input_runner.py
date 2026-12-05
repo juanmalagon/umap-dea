@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from scripts.run_block_corr_experiment import (
+from scripts.run_correlated_input_experiment import (
     SUMMARY_COLUMNS,
     build_run_matrix,
     copula_seed,
@@ -15,7 +15,7 @@ from scripts.run_block_corr_experiment import (
     run_one_iteration,
     wrapper_function,
 )
-from scripts.run_sim import run_simulation
+from scripts.run_simulation import run_simulation
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = PROJECT_ROOT / "configs" / "config_block_corr.json"
@@ -301,13 +301,13 @@ class TestWrapperFunction:
     def test_all_failed_iterations_raise_after_writing_errors(
         self, base_config, tmp_path, monkeypatch
     ):
-        from scripts import run_block_corr_experiment
+        from scripts import run_correlated_input_experiment
 
         run = build_run_matrix(base_config | {"nr_simulations": 2}, [0.4], [10], methods=("pca",))[
             0
         ]
         monkeypatch.setattr(
-            run_block_corr_experiment,
+            run_correlated_input_experiment,
             "run_simulation_wrapper",
             lambda args: {"error": "failed", "iteration": args[1]},
         )

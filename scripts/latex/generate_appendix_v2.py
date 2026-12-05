@@ -11,7 +11,7 @@ Example
         tex/appendix_complete_results.tex
 
 The input CSV is the aggregate produced by the orientation-study
-post-processor (see DEVELOPMENT.md, "Full orientation study"), e.g.
+post-processor. See ``docs/experiment-guide.md`` for an example.
 ``analysis/baseline/all_results_output_oriented_recomputed.csv``. It must contain the columns
 ``pca``, ``N``, ``n``, ``umap_n_neighbors``, ``dim_reduction_level``, ``dims``
 and the five mean metrics ``mae_mean``, ``spearmanr_mean``, ``pearsonr_mean``,

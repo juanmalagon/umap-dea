@@ -68,7 +68,7 @@ umap-dea-run = "scripts.run_grid_search:main"
 include = ["umap_dea*", "scripts*"]
 
 # Version is derived from git tags: `vX.Y.Z` on main is an exact release,
-# any other commit gets `<next>.devN+g<sha>` (see DEVELOPMENT.md).
+# any other commit gets `<next>.devN+g<sha>`.
 [tool.setuptools_scm]
 version_scheme = "guess-next-dev"
 local_scheme = "node-and-date"

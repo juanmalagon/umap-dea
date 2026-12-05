@@ -21,7 +21,7 @@ def test_source_distribution_contains_project_files_and_metadata(tmp_path):
         "umap_dea/config.py",
         "scripts/__init__.py",
         "scripts/_result_files.py",
-        "scripts/run_sim.py",
+        "scripts/run_simulation.py",
     )
     for name in files:
         destination = source / name
@@ -67,7 +67,7 @@ def test_source_distribution_contains_project_files_and_metadata(tmp_path):
         PurePosixPath("configs/config_block_corr.json"),
         PurePosixPath("configs/config_quickstart.json"),
         PurePosixPath("scripts/_result_files.py"),
-        PurePosixPath("scripts/run_sim.py"),
+        PurePosixPath("scripts/run_simulation.py"),
         PurePosixPath("umap_dea/config.py"),
     } <= paths
     assert not {PurePosixPath(name) for name in generated_files} & paths
